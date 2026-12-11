@@ -15,6 +15,7 @@ const whatsappToursMessage = encodeURIComponent("Hola, quiero planear mi aventur
 
 const linksByKey = {
   booking: siteConfig.bookingEngineUrl,
+  reserva: `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent("Hola, quiero reservar en Hostal Oasis The Traveler.")}`,
   whatsapp: `https://wa.me/${siteConfig.whatsappNumber}?text=${whatsappMessage}`,
   "whatsapp-tours": `https://wa.me/${siteConfig.whatsappNumber}?text=${whatsappToursMessage}`,
   website: siteConfig.websiteUrl,
@@ -29,7 +30,13 @@ const linksByKey = {
 document.querySelectorAll("[data-link]").forEach((element) => {
   const key = element.dataset.link;
   // Permite usar keys del diccionario o URLs directas
-  const href = key && (linksByKey[key] || (key.startsWith("http") ? key : null));
+  let href = key && (linksByKey[key] || (key.startsWith("http") ? key : null));
+
+  // En las tarjetas, el mensaje de WhatsApp incluye el nombre de la habitación
+  const room = key === "reserva" && element.closest(".room-card")?.querySelector("h3");
+  if (room) {
+    href = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(`Hola, quiero reservar en Hostal Oasis The Traveler: ${room.textContent.trim()}.`)}`;
+  }
   if (!href) return;
 
   element.setAttribute("href", href);
